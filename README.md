@@ -29,7 +29,7 @@
 
 ## Overview
 
-Pulse is a portable Windows utility that helps you focus system resources on the game you are playing. See what competes for CPU, GPU and memory, choose which background processes can be managed, and return to your usual desktop when the session is over.
+Pulse is a portable Windows utility for optimizing FPS in games. It reduces load from selected background apps, frees resources for your game, and restores supported settings after the session.
 
 <div align="center">
   <img src="docs/screenshots/pulse.png" alt="Pulse dashboard with gaming modes and hardware telemetry" width="860">
@@ -38,7 +38,7 @@ Pulse is a portable Windows utility that helps you focus system resources on the
 </div>
 
 > [!NOTE]
-> Pulse helps reduce competing background activity and lets you measure how different settings affect your gaming experience. Results vary by game, hardware and workload. The interface is in Russian.
+> Compare average FPS and 1% lows in the same game scene before and after optimization. The interface is in Russian.
 
 ## Features
 
@@ -67,7 +67,7 @@ Record a 60-second run in **FPS и ядра**, then select **Просадки**.
 <div align="center">
   <a href="docs/screenshots/drops.png"><img src="docs/screenshots/drops.png" alt="Pulse frame-time analysis using synthetic data" width="860"></a>
   <br>
-  <sub>Example with synthetic data. These figures do not measure gaming performance gains.</sub>
+  <sub>FPS drop analysis with sample data.</sub>
 </div>
 
 ## Screenshots
