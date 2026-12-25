@@ -7,7 +7,7 @@
 - Compare FPS, 1% low and P99 at the beginning and end of longer captures. CSV imports stay separate from live sensor readings.
 - Review the [Russian guide](https://github.com/Shishiga001/Pulse/blob/main/docs/Guide.ru.txt) for measurement steps and limitations.
 
-Windows x64 and .NET Framework 4.8 are required. The portable preview has a Russian interface. Live frame capture uses compatible NVIDIA FrameView PresentMon and may request Windows approval. Close the previous session before updating and save your work before using Maximum mode.
+Windows x64 and .NET Framework 4.8 are required. The portable application has a Russian interface. Live frame capture uses compatible NVIDIA FrameView PresentMon and may request Windows approval. Close the previous session before updating and save your work before using Maximum mode.
 
 ## 1.9.0
 - Added Smart Background monitoring with per-process CPU load, GPU and memory indicators.

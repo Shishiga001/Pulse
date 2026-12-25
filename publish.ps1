@@ -65,7 +65,7 @@ function Wait-PulseCI([string]$Commit){
     throw 'Timed out waiting for verification on the exact commit. No release published.'
 }
 function Confirm-PulseAssets($Record,[bool]$Draft){
-    if($Record.tag_name -cne $tag -or $Record.draft -ne $Draft -or !$Record.prerelease -or
+    if($Record.tag_name -cne $tag -or $Record.draft -ne $Draft -or $Record.prerelease -ne $false -or
        $Record.target_commitish -ne $sha -or $Record.assets.Count -ne 2){throw 'Unexpected release state'}
     foreach($name in 'Pulse.exe','SHA256SUMS.txt'){
         $asset=@($Record.assets | Where-Object name -CEQ $name)
@@ -169,17 +169,19 @@ try {
         throw 'Local package changed after validation'
     }
     # Publishing the draft creates the tag at target_commitish. Never replace an existing release or tag.
-    Invoke-PulseGh release create $tag -R $repo --draft --prerelease --target $sha --title "Pulse $($release.Version)" --notes-file "$package/Release.md" $exe "$package/SHA256SUMS.txt"
+    Invoke-PulseGh release create $tag -R $repo --draft --target $sha --title "Pulse $($release.Version)" --notes-file "$package/Release.md" $exe "$package/SHA256SUMS.txt"
     $drafts=@(Invoke-PulseGh api "repos/$repo/releases?per_page=100" --paginate --jq ('.[] | select(.tag_name == "'+$tag+'" and .draft) | .id'))
     if($drafts.Count -ne 1 -or $drafts[0] -notmatch '^\d+$'){throw 'Check the release draft on GitHub'}
     $endpoint="repos/$repo/releases/$($drafts[0])"
     Confirm-PulseAssets (Invoke-PulseGh api $endpoint | ConvertFrom-Json) $true
     Confirm-PulseHead
     if(Invoke-PulseGit ls-remote --tags --refs origin "refs/tags/$tag"){throw 'Tag appeared during upload. Inspect draft.'}
-    $published=Invoke-PulseGh api --method PATCH $endpoint -F draft=false -F prerelease=true | ConvertFrom-Json
+    $published=Invoke-PulseGh api --method PATCH $endpoint -F draft=false -F prerelease=false -f make_latest=true | ConvertFrom-Json
     Confirm-PulseAssets $published $false
     $ref=Invoke-PulseGit ls-remote --exit-code origin "refs/tags/$tag"
     if(($ref -split '\s+')[0] -cne $sha){throw 'Published tag differs from verified SHA. Inspect GitHub.'}
     Invoke-PulseGit fetch --no-tags origin ("refs/tags/"+$tag+":refs/tags/"+$tag)
+    $latest=Invoke-PulseGh api "repos/$repo/releases/latest" | ConvertFrom-Json
+    if($latest.id -ne $published.id){throw "Check the latest release on GitHub."}
     Write-Host "Published and verified: $($published.html_url)"
 } finally {Pop-Location}

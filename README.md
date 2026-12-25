@@ -6,7 +6,7 @@
   <p><strong>A smarter way to manage your Windows gaming sessions.</strong></p>
 
   <a href="https://github.com/Shishiga001/Pulse/releases"><img alt="Download Pulse" src="https://img.shields.io/badge/DOWNLOAD-PULSE-BCFA67?style=for-the-badge&logo=github&logoColor=101312"></a>
-  <a href="https://github.com/Shishiga001/Pulse/releases"><img alt="Preview release" src="https://img.shields.io/badge/STATUS-PREVIEW-334155?style=for-the-badge"></a>
+  <a href="https://github.com/Shishiga001/Pulse/releases"><img alt="Stable release" src="https://img.shields.io/badge/STATUS-STABLE-334155?style=for-the-badge"></a>
 
   <p>
     <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-2675BF?style=flat-square&logo=windows&logoColor=white">
@@ -38,7 +38,7 @@ Pulse is a portable Windows utility that helps you focus system resources on the
 </div>
 
 > [!NOTE]
-> Pulse helps reduce competing background activity and lets you measure how different settings affect your gaming experience. Results vary by game, hardware and workload. The current build is a preview and the interface is in Russian.
+> Pulse helps reduce competing background activity and lets you measure how different settings affect your gaming experience. Results vary by game, hardware and workload. The interface is in Russian.
 
 ## Features
 
@@ -101,7 +101,7 @@ Click any screenshot to view it at full size.
 **Requirements:** Windows x64 with .NET Framework 4.8. A compatible PresentMon installation is optional for frame-time measurements.
 
 > [!WARNING]
-> The preview executable is not digitally signed. Maximum mode can close selected applications and unsaved data may be lost. Save your work and review the process list before starting a session.
+> The executable is not digitally signed. Maximum mode can close selected applications and unsaved data may be lost. Save your work and review the process list before starting a session.
 
 ## Build
 

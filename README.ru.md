@@ -6,7 +6,7 @@
   <p><strong>Управление игровыми сеансами и мониторинг производительности Windows.</strong></p>
 
   <a href="https://github.com/Shishiga001/Pulse/releases"><img alt="Скачать Pulse" src="https://img.shields.io/badge/DOWNLOAD-PULSE-BCFA67?style=for-the-badge&logo=github&logoColor=101312"></a>
-  <a href="https://github.com/Shishiga001/Pulse/releases"><img alt="Предварительная версия" src="https://img.shields.io/badge/STATUS-PREVIEW-334155?style=for-the-badge"></a>
+  <a href="https://github.com/Shishiga001/Pulse/releases"><img alt="Стабильная версия" src="https://img.shields.io/badge/STATUS-STABLE-334155?style=for-the-badge"></a>
 
   <p>
     <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-2675BF?style=flat-square&logo=windows&logoColor=white">
@@ -38,7 +38,7 @@ Pulse — портативная утилита для Windows. Она пока�
 </div>
 
 > [!NOTE]
-> Pulse помогает уменьшать конкуренцию фоновых приложений за ресурсы и измерять эффект выбранных настроек. Результат зависит от игры, конфигурации ПК и текущей нагрузки. Эта сборка имеет статус предварительной версии.
+> Pulse помогает уменьшать конкуренцию фоновых приложений за ресурсы и измерять эффект выбранных настроек. Результат зависит от игры, конфигурации ПК и текущей нагрузки. Интерфейс приложения на русском языке.
 
 ## Возможности
 
@@ -101,7 +101,7 @@ Pulse — портативная утилита для Windows. Она пока�
 **Требования:** Windows x64, .NET Framework 4.8. Совместимый PresentMon нужен только для расширенных замеров времени кадра.
 
 > [!WARNING]
-> EXE предварительной версии не имеет цифровой подписи. Максимальный режим может закрывать выбранные приложения, поэтому заранее сохрани документы и проверь список процессов.
+> Файл Pulse.exe не имеет цифровой подписи. Максимальный режим может закрывать выбранные приложения, поэтому заранее сохрани документы и проверь список процессов.
 
 ## Сборка
 
