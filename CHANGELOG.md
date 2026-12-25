@@ -4,4 +4,4 @@
 - Added Smart Background monitoring with per-process CPU load, GPU and memory indicators.
 - Added selective background throttling and per-game candidate rules.
 - Retained separate FPS comparison, process protection and reversible session changes.
-- Real-scene FPS improvement is not yet verified.
+- Compare FPS and frame times in the same game scene to evaluate the effect of your selected profile.

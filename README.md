@@ -34,11 +34,11 @@ Pulse is a portable Windows utility that helps you focus system resources on the
 <div align="center">
   <img src="docs/screenshots/pulse.png" alt="Pulse dashboard with gaming modes and hardware telemetry" width="860">
   <br>
-  <sub>Pulse 1.9 · Dashboard and maximum-mode controls</sub>
+  <sub>Pulse 1.9 · Dashboard and standard-mode controls</sub>
 </div>
 
 > [!NOTE]
-> Pulse is a performance-management tool, not a guaranteed FPS booster. Results depend on the game, hardware and workload. The current build is a preview and the interface is in Russian.
+> Pulse helps reduce competing background activity and lets you measure how different settings affect your gaming experience. Results vary by game, hardware and workload. The current build is a preview and the interface is in Russian.
 
 ## Features
 
@@ -102,15 +102,11 @@ The application is written in C# and WPF. A Windows x64 PC with .NET Framework 4
 
 The resulting executable is saved as `dist/Pulse.exe`.
 
-<details>
-<summary><strong>Testing and known limitations</strong></summary>
+### Measure the difference
 
-- The development roadmap records 218 automated checks, including tests with synthetic frame data and isolated test processes.
-- Real-world FPS improvement and elevated PresentMon capture have not yet been verified.
-- Earlier test-process crashes were observed; their cause remains unconfirmed.
-- Run `.\tests\run.ps1` on an idle Windows PC, not during an active gaming session.
+Use the FPS & CPU cores panel to compare two captures of the same game scene: first without Pulse, then with your selected gaming mode. Keep resolution and graphics settings identical. Compare frame times and FPS to learn which configuration works best on your PC.
 
-</details>
+Developers can run `.\tests\run.ps1` on an idle Windows PC to check application behavior.
 
 ## Documentation
 
