@@ -7,9 +7,10 @@ using System.Runtime.InteropServices;
 namespace Pulse {
  internal sealed class LoadPoint {
     public int Gpu=-1,Hot=-1,Cpu=-1,Vram=-1,Ram=-1,Free=-1;
-    public long Time;
+    public long Time,Start;
+    internal int Pages=-1,Other=-1,Temp=-1,Thermal=-1;
     internal static LoadPoint From(Reading r,int hot){
-        return new LoadPoint{Time=Stopwatch.GetTimestamp(),Gpu=r.Gpu,Hot=hot,Cpu=r.Cpu,
+        return new LoadPoint{Time=Stopwatch.GetTimestamp(),Gpu=r.Gpu,Hot=hot,Cpu=r.Cpu,Temp=r.Temp,
             Vram=r.VideoTotal>0&&r.Video>=0?(int)(100L*r.Video/r.VideoTotal):-1,
             Ram=r.RamTotal>0&&r.Ram>=0?(int)(100L*r.Ram/r.RamTotal):-1,
             Free=r.RamTotal>0&&r.Ram>=0?r.RamTotal-r.Ram:-1};

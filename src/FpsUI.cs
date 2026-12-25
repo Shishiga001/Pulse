@@ -75,6 +75,12 @@ namespace Pulse {
             load.IsEnabled=chosen&&capture==null;load.Click+=delegate{ImportRun(slot);};
             AutomationProperties.SetName(load,"Импорт CSV — "+(i==0?"без режима":"с Pulse"));
             DockPanel.SetDock(load,Dock.Right);top.Children.Add(load);
+            if(item!=null&&item.Drops!=null){
+                var details=FpsButton("Просадки");
+                details.Padding=new Thickness(9,3,9,3);details.Margin=new Thickness(0,0,5,0);
+                details.Click+=delegate{ShowDrops(item,slot);};
+                DockPanel.SetDock(details,Dock.Right);top.Children.Add(details);
+            }
             var heading=Label(i==0?"А    Без режима":"Б    С Pulse",15,color);heading.FontWeight=FontWeights.SemiBold;
             top.Children.Add(heading);panel.Children.Add(top);
             if(item==null){
@@ -145,6 +151,7 @@ namespace Pulse {
     }
     void StoreRun(string path,int slot,Frames data){
         RecordDiagnosis(path,data);
+        if(data.Drops==null)data.Drops=DropReport.Analyze(data,points);
         data.Timeline=null;
         if(slot==1&&backgroundModes.Contains(data.Source)){
             Dictionary<string,Frames> runs;
@@ -165,8 +172,12 @@ namespace Pulse {
         if(dialog.ShowDialog(w)!=true)return;
         string source=dialog.FileName;
         try{
-            var data=await Task.Run(()=>Frames.FileData(source,Path.GetFileName(path),0));
-            data.Source="CSV";StoreRun(path,slot,data);
+            var data=await Task.Run(()=>{
+                var parsed=Frames.FileData(source,Path.GetFileName(path),0);
+                parsed.Source="CSV";parsed.Drops=DropReport.Analyze(parsed,null);
+                return parsed;
+            });
+            StoreRun(path,slot,data);
         }catch(Exception e){FrameError("Импорт — "+e.GetBaseException().Message);}
     }
     void StartFrames(){
@@ -196,18 +207,19 @@ namespace Pulse {
             var data=Frames.FileData(run.Csv,Path.GetFileName(run.GamePath),run.Id);
             if(data.Seconds<57||data.Seconds>63)throw new InvalidDataException("Неполный замер. Оставь игру активной на 60 секунд.");
             data.Source=run.Mode;StoreRun(run.GamePath,run.Optimized?1:0,data);
-            Message("Готово  ·  "+data.Average.ToString("0.0")+" FPS  ·  1% low "+data.Low.ToString("0.0")+"  ·  Сравнение в «FPS и ядра».");
+            Message("Готово  ·  "+data.Average.ToString("0.0")+" FPS  ·  1% low "+data.Low.ToString("0.0")+"  ·  Эпизодов — "+data.Drops.Groups+"  ·  «FPS и ядра» → «Просадки».");
         }catch(Exception e){
             capture=null;B("Fps").Content="FPS и ядра";
             if(showingFps)ShowFps();
             FrameError(e.GetBaseException().Message);
         }finally{
-            if(capture==null){run.ToolProcess.Dispose();try{File.Delete(run.Csv);}catch{}}
+            if(capture==null){if(run.Sensors!=null)run.Sensors.Dispose();run.ToolProcess.Dispose();try{File.Delete(run.Csv);}catch{}}
         }
     }
     void FinishOnClose(){
         if(capture==null)return;
         var run=capture;
+        if(run.Sensors!=null)run.Sensors.Dispose();
         run.ToolProcess.Dispose();
         try{File.Delete(run.Csv);}catch{}
     }

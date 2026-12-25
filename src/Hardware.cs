@@ -10,6 +10,7 @@ using System.Collections.Generic;
 namespace Pulse {
  internal class Reading {
     internal int Cpu=-1,Gpu=-1,Temp=-1,Ram=-1,RamTotal=-1,Video=-1,VideoTotal=-1;
+    internal long SystemTicks,IdleTicks;
  }
  internal sealed class Hardware {
     internal Reading Latest {get;private set;}
@@ -26,6 +27,21 @@ namespace Pulse {
     [DllImport("nvml.dll")] static extern int nvmlDeviceGetMemoryInfo(IntPtr d,out GpuRam ram);
     [DllImport("nvml.dll")] static extern int nvmlDeviceGetName(IntPtr d,StringBuilder data,uint size);
     [DllImport("nvml.dll")] static extern int nvmlDeviceGetTemperature(IntPtr d,int sensor,out uint temp);
+    [DllImport("nvml.dll")] static extern int nvmlDeviceGetCurrentClocksEventReasons(IntPtr d,out ulong reasons);
+    [DllImport("nvml.dll")] static extern int nvmlDeviceGetCurrentClocksThrottleReasons(IntPtr d,out ulong reasons);
+    bool legacyReasons,noReasons;
+    internal int ThermalState(){
+        if(gpu==IntPtr.Zero||noReasons)return -1;
+        try{
+            ulong mask=0;int status=-1;
+            if(!legacyReasons)try{status=nvmlDeviceGetCurrentClocksEventReasons(gpu,out mask);}
+                catch(EntryPointNotFoundException){legacyReasons=true;}
+            if(legacyReasons)status=nvmlDeviceGetCurrentClocksThrottleReasons(gpu,out mask);
+            // NVML SW and HW thermal slowdown only. A power cap is not a thermal event.
+            if(status==0)return (mask&0x60UL)!=0?1:0;
+        }catch{noReasons=true;}
+        return -1;
+    }
     [DllImport("nvml.dll")] static extern int nvmlShutdown();
     [DllImport("nvml.dll")] static extern int nvmlDeviceGetEncoderStats(IntPtr d,out uint count,out uint fps,out uint latency);
     internal static bool EncoderBusy(){
@@ -115,6 +131,7 @@ namespace Pulse {
         var r=Latest=new Reading();
         long i,k,u;
         if(GetSystemTimes(out i,out k,out u)) {
+            r.SystemTicks=k+u;r.IdleTicks=i;
             long delta=k+u-lastTime;
             if(lastTime>0 && delta>0 && delta<TimeSpan.TicksPerSecond*12L*Environment.ProcessorCount)
                 r.Cpu=(int)Math.Round(Math.Max(0,Math.Min(100,100-100.0*(i-lastIdle)/delta)));

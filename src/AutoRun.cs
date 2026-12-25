@@ -50,20 +50,25 @@ namespace Pulse {
         if(probeKey!=key){
             probeKey=key;points.Clear();probe.Pause();
         }
-        if(ticks%4!=0)return;
-        if(!GameProbe.Focused(id)){probe.Pause();return;}
+        var extra=run==null?null:run.Sensors;
+        if(ticks%(extra==null?4:2)!=0)return;
+        if(!GameProbe.Focused(id)){probe.Pause();if(extra!=null)extra.Pause();return;}
         try{
             int hot=-1;
+            long gameTicks=-1;
             using(var game=Process.GetProcessById(id)){
                 if(Session.Key(game)!=(run==null?selected.Identity:run.Identity))return;
                 try{hot=probe.ThreadLoad(game);}catch{probe.Pause();}
+                if(extra!=null)try{gameTicks=game.TotalProcessorTime.Ticks;}catch{}
             }
             if(probeHardware==null)probeHardware=new Hardware(null);else probeHardware.Update();
-            points.Add(LoadPoint.From(probeHardware.Latest,hot));
-            if(points.Count>60)points.RemoveAt(0);
+            var sample=LoadPoint.From(probeHardware.Latest,hot);
+            if(extra!=null)extra.Read(sample,probeHardware,gameTicks);
+            points.Add(sample);
+            if(points.Count>(extra==null?60:80))points.RemoveAt(0);
             if(points.Count>=8||!findings.ContainsKey(path))findings[path]=Diagnosis.Assess(points,null);
             if(running&&points.Count>=8)T("Hint").Text=findings[path].Title+"   ·   Подробнее в «Автоподбор FPS»";
-        }catch{probe.Pause();}
+        }catch{probe.Pause();if(extra!=null)extra.Pause();}
     }
     void RecordDiagnosis(string path,Frames frames){
         var samples=new List<LoadPoint>();

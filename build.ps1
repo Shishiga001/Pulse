@@ -1,5 +1,6 @@
 ﻿$ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
+$null=& "$PSScriptRoot\scripts\Version.ps1"
 $fw=Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319'
 $refs=@('System.dll','System.Core.dll','System.Management.dll','WPF\UIAutomationClient.dll','WPF\UIAutomationTypes.dll','System.Drawing.dll','System.Xml.dll','System.Xaml.dll','System.Windows.Forms.dll','WPF\PresentationFramework.dll','WPF\PresentationCore.dll','WPF\WindowsBase.dll') | ForEach-Object { "/r:$fw\$_" }
 $outDir=if($env:PULSE_STAGE){"staging"}else{"dist"}
@@ -16,7 +17,8 @@ if(!(Test-Path src\pulse.ico)){
  $stream=[IO.File]::Create("$PSScriptRoot\src\pulse.ico")
  try{[Drawing.Icon]::FromHandle($bitmap.GetHicon()).Save($stream)}finally{$stream.Dispose();$g.Dispose();$pen.Dispose();$bitmap.Dispose()}
 }
-& "$fw\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /win32icon:src\pulse.ico "/out:$outDir\Pulse.exe" /resource:src\Main.xaml,Main.xaml @refs src\*.cs
+& "$fw\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /win32icon:src\pulse.ico "/out:$outDir\Pulse.exe" /resource:src\Main.xaml,Main.xaml @refs src\*.cs
 if($LASTEXITCODE){throw "Compilation failed"}
+Copy-Item -LiteralPath docs\Guide.ru.txt -Destination "$outDir\Инструкция.txt" -Force
 
 

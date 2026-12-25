@@ -5,7 +5,7 @@
   <h1>Pulse</h1>
   <p><strong>A smarter way to manage your Windows gaming sessions.</strong></p>
 
-  <a href="https://github.com/Shishiga001/Pulse/releases/tag/v1.9.0"><img alt="Download Pulse" src="https://img.shields.io/badge/DOWNLOAD-PULSE%20v1.9.0-BCFA67?style=for-the-badge&logo=github&logoColor=101312"></a>
+  <a href="https://github.com/Shishiga001/Pulse/releases"><img alt="Download Pulse" src="https://img.shields.io/badge/DOWNLOAD-PULSE-BCFA67?style=for-the-badge&logo=github&logoColor=101312"></a>
   <a href="https://github.com/Shishiga001/Pulse/releases"><img alt="Preview release" src="https://img.shields.io/badge/STATUS-PREVIEW-334155?style=for-the-badge"></a>
 
   <p>
@@ -34,7 +34,7 @@ Pulse is a portable Windows utility that helps you focus system resources on the
 <div align="center">
   <img src="docs/screenshots/pulse.png" alt="Pulse dashboard with gaming modes and hardware telemetry" width="860">
   <br>
-  <sub>Pulse 1.9 · Dashboard and standard-mode controls</sub>
+  <sub>Pulse 2.0.0 · Dashboard and standard-mode controls</sub>
 </div>
 
 > [!NOTE]
@@ -49,6 +49,7 @@ Pulse is a portable Windows utility that helps you focus system resources on the
 | **Game profiles** | Remembers per-game settings and exceptions for applications that must remain active. |
 | **CPU scheduling** | Provides optional process priority, EcoQoS and supported CPU Sets controls. |
 | **FPS comparison** | Measures frame-time differences with compatible PresentMon captures; compare the same scene under different settings. |
+| **FPS drops** | Inspect frame-time spikes alongside CPU, GPU and memory readings from the same interval. |
 | **Session management** | Tracks supported changes, restores settings after a session and keeps local reports. |
 
 ### Choose how you play
@@ -58,6 +59,16 @@ Pulse is a portable Windows utility that helps you focus system resources on the
 | **Standard** | Use selected reversible gaming-session adjustments. |
 | **Smart Background** | Adapt background priority according to the activity of approved processes. |
 | **Maximum** | Apply a reviewed selection of more aggressive background and overlay actions. Save your work first. |
+
+### Frame-time analysis
+
+Record a 60-second run in **FPS и ядра**, then select **Просадки**. Pick a spike to see its frame time, GPU activity and CPU load outside the game. Imported CSV files use only the recorded data. Events that coincide may have different causes.
+
+<div align="center">
+  <a href="docs/screenshots/drops.png"><img src="docs/screenshots/drops.png" alt="Pulse frame-time analysis using synthetic data" width="860"></a>
+  <br>
+  <sub>Example with synthetic data. These figures do not measure gaming performance gains.</sub>
+</div>
 
 ## Screenshots
 
@@ -77,12 +88,12 @@ Click any screenshot to view it at full size.
 
 | Package | Platform | Link |
 | :--- | :--- | :--- |
-| Portable `Pulse.exe` | Windows x64 | [**Version 1.9.0**](https://github.com/Shishiga001/Pulse/releases/tag/v1.9.0) |
+| Portable `Pulse.exe` | Windows x64 | [**Download from Releases**](https://github.com/Shishiga001/Pulse/releases) |
 | Release history | Windows x64 | [All releases](https://github.com/Shishiga001/Pulse/releases) |
 
 ### Getting started
 
-1. Download `Pulse.exe` from the release's **Assets** section.
+1. Open the newest published release and download `Pulse.exe` from **Assets**. When `SHA256SUMS.txt` is available, compare its checksum with `Get-FileHash .\Pulse.exe -Algorithm SHA256`.
 2. Launch Pulse and choose the game you want to play.
 3. Review the background process list, choose a mode and confirm the actions.
 4. End the session and allow Pulse to restore settings before exiting or updating.
@@ -106,7 +117,7 @@ The resulting executable is saved as `dist/Pulse.exe`.
 
 Use the FPS & CPU cores panel to compare two captures of the same game scene: first without Pulse, then with your selected gaming mode. Keep resolution and graphics settings identical. Compare frame times and FPS to learn which configuration works best on your PC.
 
-Developers can run `.\tests\run.ps1` on an idle Windows PC to check application behavior.
+Run `.\scripts\Verify.ps1` to check the build and calculations with synthetic data. The separate `.\tests\run.ps1` suite launches processes and interacts with windows. Run it only with explicit permission.
 
 ## Documentation
 
@@ -131,4 +142,3 @@ Found a bug or have an idea? Open an [issue](https://github.com/Shishiga001/Puls
 
   <sub>If Pulse is useful to you, consider leaving a star.</sub>
 </div>
-

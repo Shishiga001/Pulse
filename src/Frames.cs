@@ -16,6 +16,7 @@ namespace Pulse {
  internal sealed class Frames {
     internal int Cap,GpuBusy=-1;
     internal List<Present> Timeline;
+    internal DropReport Drops;
     internal double Average,Median,Low,P99,Seconds;
     internal int Over33,Over50,Count;
     internal double[] Graph;
@@ -113,6 +114,7 @@ namespace Pulse {
     internal bool Optimized,Invalid,Tuning;
     internal string Stamp;
     internal Process ToolProcess;
+    internal DropSensors Sensors;
     internal Stopwatch Clock= new Stopwatch();
     internal static FrameCapture Start(Game game,bool optimized,string mode,bool tuning=false){
         var run=new FrameCapture{GamePath=game.Path,Id=game.Id,Identity=game.Identity,Optimized=optimized,Mode=mode,Tuning=tuning};
@@ -124,6 +126,7 @@ namespace Pulse {
         if(NeedAdmin())options.Verb="runas";
         run.ToolProcess=Process.Start(options);
         if(run.ToolProcess==null)throw new InvalidOperationException("Не удалось запустить PresentMon.");
+        if(!tuning)run.Sensors=new DropSensors();
         run.Clock.Start();return run;
     }
  }

@@ -19,7 +19,7 @@ using Microsoft.Win32;
 [assembly:DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 [assembly:AssemblyTitle("Pulse")]
 [assembly:AssemblyProduct("Pulse")]
-[assembly:AssemblyVersion("1.9.0.0")]
+[assembly:AssemblyVersion("2.0.0.0")]
 
 namespace Pulse {
  internal class Game {
@@ -138,6 +138,7 @@ namespace Pulse {
         B("Edit").Click+=delegate{if(maximum)ShowMaximum(false);else if(smart)ShowSmart();else BackgroundPicker();};
         B("Cancel").Click+=delegate{Hide();};
         B("Accept").Click+=delegate{
+            if(showingDrops){ReturnToFrames();return;}
             if(showingSmart){AcceptSmart();return;}
             if(showingAuto){Hide();return;}
             if(showingFps){AcceptFps();return;}
@@ -151,7 +152,7 @@ namespace Pulse {
         foreach(string name in new[]{"GameOpt","BgOpt","PowerOpt"})C(name).Click+=delegate{WritePrefs();Details();ModeHint();};
         w.PreviewKeyDown+=delegate(object sender,KeyEventArgs e){
             if(Get<Grid>("Modal").Visibility!=Visibility.Visible)return;
-            if(e.Key==Key.Escape){Hide();e.Handled=true;}
+            if(e.Key==Key.Escape){if(showingDrops)ReturnToFrames();else Hide();e.Handled=true;}
             if(e.Key==Key.F&&Keyboard.Modifiers==ModifierKeys.Control&&(inMaximumDialog||showingPicker||showingProfiles&&pinPage)){
                 var input=Get<TextBox>(inMaximumDialog?"FindApp":"GameQuery");
                 input.Focus();input.SelectAll();e.Handled=true;
@@ -258,6 +259,7 @@ namespace Pulse {
     IInputElement previousFocus;
     void Hide(){
         CloseSmart();
+        showingDrops=false;
         showingAuto=showingFps=false;
         if(inMaximumDialog){
             scan=null;marks.Clear();actions.Clear();appRows.Clear();draft.Clear();videoRefresh.Clear();
@@ -270,6 +272,7 @@ namespace Pulse {
     }
     StackPanel Dialog(bool bg,string title,string hint,string accept) {
         CloseSmart();
+        showingDrops=false;
         showingAuto=showingFps=false;
         previousFocus=Keyboard.FocusedElement;
         showingBackground=bg;T("DialogHelp").ToolTip=null;

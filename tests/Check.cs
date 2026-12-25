@@ -312,6 +312,83 @@ namespace Pulse {
         Press("Cancel");Call("Select",current);
     }
 
+    static void CheckDrops(Process game){
+        long hz=Stopwatch.Frequency,origin=hz*600;
+        var points=(List<LoadPoint>)typeof(MainUI).GetField("points",flags).GetValue(ui);
+        points.Clear();
+        for(int i=0;i<60;i++)points.Add(new LoadPoint{Start=origin+i*hz,Time=origin+(i+1)*hz,
+            Hot=63,Gpu=72,Other=5,Temp=67,Thermal=0,Pages=12,Ram=66,Vram=72,Free=10450});
+        points[5].Gpu=99;points[17].Pages=800;points[17].Free=755;points[17].Ram=97;
+        points[17].Other=23;points[46].Hot=97;
+        string target=game.MainModule.FileName;
+        string file=Path.Combine(Session.Folder,"drop-replay.csv");
+        int elapsed=0,count=0;
+        using(var writer=File.CreateText(file)){
+            writer.WriteLine("Application,ProcessID,QPCTime,MsBetweenPresents,msGPUActive");
+            while(elapsed<60000){
+                int ms=elapsed==5200?80:elapsed==5300?60:elapsed==17200?120:elapsed==46000?90:elapsed<40000?10:15;
+                elapsed+=ms;count++;
+                writer.WriteLine(Path.GetFileName(target)+","+game.Id+","+(origin+elapsed*hz/1000)+","+ms+",7");
+            }
+        }
+        var source=Frames.FileData(file,Path.GetFileName(target),game.Id);
+        var capture=new FrameCapture{GamePath=target,Id=game.Id,Csv=file,Mode="Тестовые данные",ToolProcess=CompletedProcess()};
+        typeof(MainUI).GetField("capture",flags).SetValue(ui,capture);
+        Call("TrackFrames");
+        var runs=(Dictionary<string,Frames[]>)typeof(MainUI).GetField("results",flags).GetValue(ui);
+        var data=runs[target][0];var report=data.Drops;
+        Assert(!File.Exists(file)&&data.Timeline==null&&report!=null,"end-to-end frame report survives raw capture cleanup");
+        Assert(Math.Abs(data.Average-1000.0*count/elapsed)<.001,"independent FPS replay reference");
+        Assert(report.Slow==4&&report.Groups==3&&report.Peaks.Max()==120,"combine nearby stalls and graph worst duration");
+        Assert(report.Worst[0].Ms==120&&Math.Abs(report.Worst[0].At-17.26)<.001&&report.Matched==3,"QPC aligns the midpoint of the worst frame");
+        Assert(report.Worst[0].Title.Contains("ОЗУ")&&report.Worst[0].Title.Contains("вне игры"),"paging and background CPU can coincide");
+        Assert(report.Worst[1].Title.Contains("поток")&&report.Worst[2].Title.Contains("GPU")&&report.Worst[2].Count==2,"identify game thread and GPU pressure by episode");
+        Assert(report.First.Average>report.Last.Average&&report.First.P99<report.Last.P99,"compare first and last thirds by elapsed time");
+        Assert(report.ThermalSamples==0,"temperature alone never asserts thermal throttling");
+        Press("Fps");Snapshot("drops-entry");Call("ShowDrops",data,0);Snapshot("drops");
+        var items=(StackPanel)w.FindName("Items");
+        var buttons=items.Children.OfType<WrapPanel>().Single();
+        ((Button)buttons.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert(buttons.Children.Count==3,"select another event");
+        Press("Accept");Assert((bool)typeof(MainUI).GetField("showingFps",flags).GetValue(ui),"return to frame comparison");Press("Cancel");
+        points[46].Thermal=1;
+        var thermal=DropReport.Analyze(source,points);
+        Assert(thermal.Worst[1].Title.Contains("Тепловое")&&thermal.ThermalSamples==1,"explicit driver thermal flag");
+        source.Source="CSV";
+        Assert(DropReport.Analyze(source,points).Matched==0,"foreign CSV cannot borrow local readings");
+        int index=source.Timeline.FindIndex(f=>f.Ms==120);
+        var spike=source.Timeline[index];spike.Busy=99;source.Timeline[index]=spike;
+        var imported=DropReport.Analyze(source,points);
+        Assert(imported.TypicalGpuMs==7&&imported.Worst[0].Title.Contains("работы GPU")&&imported.ThermalSamples<0,"CSV can show GPU work without inventing system telemetry");
+        source.Source="live";
+        points.RemoveAt(17);
+        var gap=DropReport.Analyze(source,points);
+        Assert(gap.Matched==2&&gap.Worst[0].Sensor==null,"never stretch a missing sensor interval");
+        var broken=source.Timeline[2];broken.Qpc=0;source.Timeline[2]=broken;
+        Assert(DropReport.Analyze(source,points).Matched==0,"invalid QPC disables sensor correlation");
+        var stable=Enumerable.Range(0,200).Select(i=>new Present{Ms=40}).ToList();
+        var slow=Frames.Analyze(stable);slow.Timeline=stable;
+        Assert(DropReport.Analyze(slow,null).Slow==0,"stable low FPS is distinct from a spike");
+        for(int i=0;i<20;i++)stable[i*10]=new Present{Ms=100+i};
+        slow=Frames.Analyze(stable);slow.Timeline=stable;
+        var many=DropReport.Analyze(slow,null);
+        Assert(many.Groups==20&&many.Worst.Count==12&&many.Worst[0].Ms==119,"large reports retain the twelve worst events");
+        points.Clear();
+        var hardware=new Hardware(null);
+        try{
+            using(var sensors=new DropSensors()){
+                var p=LoadPoint.From(hardware.Latest,-1);
+                sensors.Read(p,hardware,0);Thread.Sleep(1050);
+                hardware.Update();var next=LoadPoint.From(hardware.Latest,-1);
+                sensors.Read(next,hardware,0);
+                Console.WriteLine("Sensors: pages="+next.Pages+" otherCPU="+next.Other+" GPUthermal="+next.Thermal+" temp="+next.Temp);
+                Assert(next.Start==p.Time&&next.Other>=0&&next.Other<=100,"live CPU sensor interval");
+                sensors.Pause();
+                var after=LoadPoint.From(hardware.Latest,-1);sensors.Read(after,hardware,0);
+                Assert(after.Pages<0&&after.Start==0&&after.Other<0,"pause clears previous sensor baselines");
+            }
+        }finally{hardware.Shutdown();}
+    }
     static void CheckFrames(Process game){
         string csv="Application,ProcessID,SwapChainAddress,MsBetweenPresents\n";
         for(int i=0;i<1000;i++){
@@ -606,6 +683,7 @@ namespace Pulse {
                 try{
                     game.PriorityClass=bg.PriorityClass=ProcessPriorityClass.Normal;
                     CheckFrames(game);
+                    CheckDrops(game);
                     CheckTuning(game);
                     CheckSmart(game);
                     var map=HybridCpu.Detect();
