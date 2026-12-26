@@ -12,6 +12,7 @@
     <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-2675BF?style=flat-square&logo=windows&logoColor=white">
     <img alt="C# / WPF" src="https://img.shields.io/badge/C%23-WPF-6842B9?style=flat-square">
     <img alt=".NET Framework 4.8" src="https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?style=flat-square">
+    <a href="LICENSE"><img alt="Лицензия GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-BCFA67?style=flat-square"></a>
     <img alt="Портативная версия" src="https://img.shields.io/badge/Distribution-portable-30363D?style=flat-square">
   </p>
 
@@ -125,6 +126,10 @@ Pulse — портативная утилита для оптимизации FP
 - [Подробная инструкция](docs/Guide.ru.txt)
 - [История изменений](CHANGELOG.md)
 - [Все релизы](https://github.com/Shishiga001/Pulse/releases)
+
+## Лицензия
+
+Copyright © 2026 Shishiga001. Текущий исходный код распространяется по [лицензии GNU GPL версии 3](LICENSE) (GPL-3.0-only). Ранее опубликованные релизы вплоть до v2.0.0 сохраняют исходную лицензию MIT. Внешние инструменты, например PresentMon, не входят в комплект и сохраняют собственные лицензии.
 
 ## Обратная связь
 

@@ -66,8 +66,8 @@ function Wait-PulseCI([string]$Commit){
 }
 function Confirm-PulseAssets($Record,[bool]$Draft){
     if($Record.tag_name -cne $tag -or $Record.draft -ne $Draft -or $Record.prerelease -ne $false -or
-       $Record.target_commitish -ne $sha -or $Record.assets.Count -ne 2){throw 'Unexpected release state'}
-    foreach($name in 'Pulse.exe','SHA256SUMS.txt'){
+       $Record.target_commitish -ne $sha -or $Record.assets.Count -ne 3){throw 'Unexpected release state'}
+    foreach($name in 'Pulse.exe','SHA256SUMS.txt','LICENSE'){
         $asset=@($Record.assets | Where-Object name -CEQ $name)
         $local=Join-Path $package $name
         if($asset.Count -ne 1 -or $asset[0].state -ne 'uploaded' -or
@@ -126,9 +126,11 @@ try {
     if($snapshotRelease.Tag -cne $tag){throw 'Version changed during verification'}
     $exe="$package/Pulse.exe"
     Copy-Item -LiteralPath "$source/staging/Pulse.exe" -Destination $exe
+    Copy-Item -LiteralPath "$source/LICENSE" -Destination "$package/LICENSE"
+    $licenseHash=Get-PulseHash "$package/LICENSE"
     $hash=Get-PulseHash $exe
     "$hash  Pulse.exe" | Set-Content "$package/SHA256SUMS.txt" -Encoding ascii
-    $notes=$snapshotRelease.Notes + [Environment]::NewLine + [Environment]::NewLine + "SHA-256 (Pulse.exe)  "+$hash
+    $notes=$snapshotRelease.Notes + [Environment]::NewLine + [Environment]::NewLine + "License: GNU GPL v3 (see LICENSE asset). Corresponding source: https://github.com/$repo/archive/refs/tags/$tag.zip" + [Environment]::NewLine + [Environment]::NewLine + "SHA-256 (Pulse.exe)  "+$hash
     $notes | Set-Content "$package/Release.md" -Encoding utf8
     $notesHash=Get-PulseHash "$package/Release.md"
     Write-Host "Verified $tag tree $tree"
@@ -164,12 +166,12 @@ try {
     if($Mode -ne 'Release'){return}
     Confirm-PulseHead
     Confirm-NewVersion
-    if((Get-PulseHash $exe) -ne $hash -or (Get-PulseHash "$package/Release.md") -ne $notesHash -or
+    if((Get-PulseHash $exe) -ne $hash -or (Get-PulseHash "$package/LICENSE") -ne $licenseHash -or (Get-PulseHash "$package/Release.md") -ne $notesHash -or
        (Get-Content "$package/SHA256SUMS.txt" -Raw).Trim() -cne "$hash  Pulse.exe"){
         throw 'Local package changed after validation'
     }
     # Publishing the draft creates the tag at target_commitish. Never replace an existing release or tag.
-    Invoke-PulseGh release create $tag -R $repo --draft --target $sha --title "Pulse $($release.Version)" --notes-file "$package/Release.md" $exe "$package/SHA256SUMS.txt"
+    Invoke-PulseGh release create $tag -R $repo --draft --target $sha --title "Pulse $($release.Version)" --notes-file "$package/Release.md" $exe "$package/SHA256SUMS.txt" "$package/LICENSE"
     $drafts=@(Invoke-PulseGh api "repos/$repo/releases?per_page=100" --paginate --jq ('.[] | select(.tag_name == "'+$tag+'" and .draft) | .id'))
     if($drafts.Count -ne 1 -or $drafts[0] -notmatch '^\d+$'){throw 'Check the release draft on GitHub'}
     $endpoint="repos/$repo/releases/$($drafts[0])"

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- License new versions under GNU GPL v3 (GPL-3.0-only); prior releases through v2.0.0 retain MIT. Include the license and corresponding source link in future release packages.
+
 ## 2.0.0
 
 - Open **Просадки** after a 60-second capture in **FPS и ядра** to inspect up to twelve groups of slow frames on a timeline.

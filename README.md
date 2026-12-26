@@ -12,6 +12,7 @@
     <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-2675BF?style=flat-square&logo=windows&logoColor=white">
     <img alt="C sharp and WPF" src="https://img.shields.io/badge/C%23-WPF-6842B9?style=flat-square">
     <img alt=".NET Framework 4.8" src="https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?style=flat-square">
+    <a href="LICENSE"><img alt="GPL-3.0 license" src="https://img.shields.io/badge/License-GPL--3.0-BCFA67?style=flat-square"></a>
     <img alt="Portable executable" src="https://img.shields.io/badge/Distribution-portable-30363D?style=flat-square">
   </p>
 
@@ -125,6 +126,10 @@ Run `.\scripts\Verify.ps1` to check the build and calculations with synthetic da
 - [Detailed user guide (Russian)](docs/Guide.ru.txt)
 - [Changelog](CHANGELOG.md)
 - [Releases](https://github.com/Shishiga001/Pulse/releases)
+
+## License
+
+Copyright © 2026 Shishiga001. Current source code is licensed under the [GNU General Public License, version 3 only](LICENSE) (GPL-3.0-only). Previously published releases through v2.0.0 retain their original MIT license. Optional external tools such as PresentMon are not bundled and retain their own licenses.
 
 ## Feedback
 

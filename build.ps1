@@ -20,5 +20,4 @@ if(!(Test-Path src\pulse.ico)){
 & "$fw\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /win32icon:src\pulse.ico "/out:$outDir\Pulse.exe" /resource:src\Main.xaml,Main.xaml @refs src\*.cs
 if($LASTEXITCODE){throw "Compilation failed"}
 Copy-Item -LiteralPath docs\Guide.ru.txt -Destination "$outDir\Инструкция.txt" -Force
-
-
+Copy-Item -LiteralPath LICENSE -Destination "$outDir/LICENSE" -Force
